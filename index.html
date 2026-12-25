@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Darts-Zentrale</title>
+<link rel="artifact-thumbnail" href="thumb.png"><link rel="icon" type="image/png" href="icon-256.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="claude:search" content="Inoffizielle Darts-App auf Deutsch zu PDC und PDC Europe. Zeigt Spiele der letzten zwei und nächsten sieben Tage, Live-Stände, Sendezeiten, Ranglisten, Spielerstatistiken, News sowie Termine mit Ort, Ticketpreisen und Bestelllink. Spieler und Events lassen sich als Favoriten merken. Bereiche lassen sich per Websuche aktualisieren. Roter Kopf mit großer Dartscheibe, blaues Icon mit Dartscheibe und Sternenkreis; auch Darts-Dashboard oder Darts-Ticker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1210);--ink:light-dark(#1c1210,#f8efe9);--soft:light-dark(#6b5a55,#bfaca4);--line:light-dark(#e6dcd8,#40302b);--tint:light-dark(#fbeeea,#2a1d19);--red:#c8102e;--link:light-dark(#b00d27,#ff8c8c);--green:light-dark(#00733c,#5fd08f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:34px}h3{font-size:23px}p{margin:0}a{color:var(--link)}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+header{background:var(--red);color:#fff;position:relative;overflow:hidden}
+header .wrap{position:relative;min-height:330px;padding-block:28px 34px;display:flex;flex-direction:column;gap:22px;justify-content:space-between}
+#board{position:absolute;width:min(620px,95vw);right:max(-190px,-28vw);top:-110px}
+.brand{display:flex;gap:14px;align-items:center}.brand img{border-radius:14px;flex:none}#hero{max-width:min(620px,76%);background:#1c1210;padding:18px 20px}
+#hero .vs{font:700 clamp(28px,4.6vw,46px)/1.05 "Barlow Condensed",sans-serif;margin:6px 0}
+nav{position:sticky;top:0;z-index:5;background:#1c1210}nav .wrap{display:flex;overflow-x:auto;padding-inline:max(6px,calc(4vw - 12px))}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px;min-height:46px;font-weight:600}nav a[aria-current]{background:var(--red)}
+main{padding-block:30px 60px;min-height:60vh}section[hidden]{display:none}
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.small{font-size:14px;color:var(--soft)}
+button,input,select{font:inherit;font-size:16px;min-height:44px;color:inherit;border:1px solid var(--soft);background:var(--bg);padding:8px 14px;border-radius:4px}
+button{cursor:pointer;font-weight:600}button.go{background:var(--red);border-color:var(--red);color:#fff}button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.day{margin:26px 0 6px;padding:8px 12px;background:var(--tint)}
+.m{display:grid;grid-template-columns:74px minmax(0,1fr) auto minmax(0,1fr);gap:4px 14px;align-items:center;padding:12px;border-bottom:1px solid var(--line)}
+.m .a{text-align:right}.m .info{grid-column:2/-1;text-align:center}.m .s{font-size:26px;min-width:62px;text-align:center}
+.name{background:none;border:0;padding:4px 0;min-height:44px;font-weight:500;text-align:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}.win{font-weight:700}
+.live{background:var(--tint)}.dot{color:var(--link);font-weight:700}
+.empty{padding:26px 20px;background:var(--tint)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:14px;color:var(--soft)}td,th{padding:4px 8px;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.ev{padding:20px 0;border-top:3px solid var(--ink)}.ev+.ev{margin-top:26px}
+.tv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 18px;padding:10px 0;border-bottom:1px solid var(--line)}
+.star{border:0;background:none;padding:0;width:44px;min-height:44px;font-size:24px;line-height:1;color:var(--soft)}.star[aria-pressed=true],.mark{color:var(--link)}
+.pl{display:flex;align-items:center;border-bottom:1px solid var(--line)}.pl .name{flex:1;text-align:left}td .star{vertical-align:middle}#phead .star{background:none;color:#fff;font-size:30px}
+#cal,#favev{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 32px}.card{border-top:3px solid var(--ink);padding:14px 0 24px}.card .hd{display:flex;justify-content:space-between;gap:8px}.price{font:700 25px/1.1 "Barlow Condensed",sans-serif;margin:10px 0 2px}
+.buy{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-weight:600;padding:10px 16px;border-radius:4px;margin:10px 12px 0 0}summary{cursor:pointer;padding:11px 0;font-weight:600}.sess{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.sub{margin:38px 0 6px}.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}button[aria-pressed=true]:not(.star){background:var(--ink);color:var(--bg)}
+.news a{font:700 24px/1.15 "Barlow Condensed",sans-serif;color:inherit}.news article{padding:16px 0;border-bottom:1px solid var(--line)}.news p{max-width:70ch}
+#plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 24px;margin-top:14px}
+dialog{width:min(720px,calc(100vw - 24px));max-height:88vh;border:0;padding:0;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+#phead{background:var(--red);color:#fff;padding:20px;display:flex;justify-content:space-between;gap:12px}#phead button{background:#1c1210;border:0;color:#fff;align-self:start}
+#pbody{padding:20px;display:grid;gap:18px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.stats .num{font-size:32px}
+ul{margin:6px 0;padding-left:20px}#msg{position:fixed;bottom:14px;left:16px;right:16px;max-width:620px;margin:auto;background:#1c1210;color:#fff;padding:12px 16px;z-index:9}
+footer{background:#1c1210;color:#fff;padding-block:24px;font-size:14px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.m{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding-inline:4px}.m time,.m .info{grid-column:1/-1;text-align:center}#hero{max-width:100%}header .wrap{min-height:380px}#board{width:330px;right:-190px;top:-70px}.brand img{width:56px;height:56px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tv{grid-template-columns:minmax(0,1fr)}td,th{padding-inline:4px}}
+</style></head><body>
+<header><svg id="board" viewBox="-250 -250 500 500" aria-hidden="true"></svg><div class="wrap"><div class="brand"><img src="icon-180.png" alt="" width="72" height="72"><div><h1>Darts-Zentrale</h1><p>PDC und PDC Europe</p></div></div><div id="hero"><p>Spieldaten werden geladen …</p></div></div></header>
+<nav aria-label="Bereiche"><div class="wrap"><a href="#spiele">Spiele</a><a href="#live">Live</a><a href="#sender">Events und TV</a><a href="#tickets">Tickets</a><a href="#ranglisten">Ranglisten</a><a href="#spieler">Spieler</a><a href="#news">News</a><a href="#favoriten">Favoriten</a></div></nav>
+<main class="wrap">
+<section id="v-spiele"><div class="top"><div><h2>Spiele</h2><p class="small">Letzte 2 und nächste 7 Tage, deutsche Zeit. <span id="a-matches"></span></p></div><div class="tools"><button id="only" aria-pressed="false">Nur Favoriten</button><button data-r="matches">Spiele aktualisieren</button></div></div><div id="matches"></div></section>
+<section id="v-live" hidden><div class="top"><div><h2>Live</h2><p class="small">Stände kommen per Websuche und können einige Minuten hinterherhängen. <span id="a-live"></span></p></div><div><button class="go" data-r="live">Stand jetzt abrufen</button> <button id="auto" aria-pressed="false">Auto-Ticker starten</button></div></div><div id="live"></div></section>
+<section id="v-sender" hidden><div class="top"><div><h2>Events und TV</h2><p class="small">Alle Zeiten in deutscher Zeit. <span id="a-events"></span></p></div><button data-r="events">Events aktualisieren</button></div><div id="events"></div></section>
+<section id="v-tickets" hidden><div class="top"><div><h2>Termine und Tickets</h2><p class="small">Preise je Karte, Änderungen und Gebühren möglich. Verbindlich ist der Ticketshop. <span id="a-cal"></span></p></div><div class="tools"><label>Art <select id="cat"><option value="">Alle</option></select></label><button data-r="calendar">Ticketpreise aktualisieren</button></div></div><div id="cal"></div></section>
+<section id="v-ranglisten" hidden><div class="top"><h2>Ranglisten</h2><button data-r="rankings">Ranglisten aktualisieren</button></div><div class="two"><div><h3>PDC Order of Merit</h3><p class="small" id="a-world"></p><div id="world"></div></div><div><h3>European Tour Order of Merit</h3><p class="small" id="a-europe"></p><div id="europe"></div></div></div></section>
+<section id="v-spieler" hidden><div class="top"><div><h2>Spieler</h2><p class="small">Name antippen für die Jahresstatistik.</p></div><label>Suchen <input id="q" type="search" placeholder="z. B. Schindler" autocomplete="off"></label></div><div id="plist"></div></section>
+<section id="v-news" hidden><div class="top"><div><h2>News</h2><p class="small" id="a-news"></p></div><button data-r="news">News aktualisieren</button></div><div id="news" class="news"></div></section>
+<section id="v-favoriten" hidden><div class="top"><div><h2>Favoriten</h2><p class="small" id="favinfo"></p></div><button id="ntf" aria-pressed="true" disabled>Benachrichtigungen an</button></div><p class="small" id="ntfinfo">Lieblingsspieler: Hinweis etwa 30 Minuten vor dem Spiel und nach dem Ende mit Ergebnis, Gegner und Event. Neue Favoriten werden täglich gegen 11 und 18 Uhr übernommen. Anwurfzeiten können sich verschieben.</p><h3 class="sub">Spieler</h3><div id="favpl"></div><h3 class="sub">Events</h3><div id="favev"></div><h3 class="sub">Letzte Benachrichtigungen</h3><div id="alerts"></div></section>
+</main>
+<footer><div class="wrap">Inoffizielles Fanprojekt, ohne Verbindung zur PDC oder PDC Europe. Angaben ohne Gewähr. „Aktualisieren“ nutzt die Websuche über das eigene Claude-Konto.</div></footer>
+<dialog id="pd" aria-labelledby="pname"><div id="phead"><div><h2 id="pname"></h2><p id="psub"></p></div><div class="tools"><span id="pstar"></span><button id="pclose">Schließen</button></div></div><div id="pbody"></div></dialog>
+<div id="msg" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),TZ='Europe/Berlin';
+const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arr=v=>Array.isArray(v)?v:[],num=v=>typeof v==='number'&&isFinite(v);
+const day=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+const add=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const fday=s=>new Date(s+'T12:00:00Z').toLocaleDateString('de-DE',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'});
+const ftime=s=>new Date(s).toLocaleTimeString('de-DE',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
+const fstamp=s=>{const d=new Date(s);return s&&!isNaN(d)?d.toLocaleString('de-DE',{timeZone:TZ,dateStyle:'medium',...(String(s).length>10?{timeStyle:'short'}:{})}):E(s)};
+const gbp=v=>num(v)?v.toLocaleString('de-DE')+' £':'–',dec=v=>num(v)?v.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}):'–';
+const nf=(v,c)=>v.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+c;
+const slug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const host=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.hostname.replace(/^www\./,''):''}catch{return''}};
+const src=l=>{const a=arr(l).filter(host);return a.length?'Quelle: '+a.map(u=>`<a href="${E(u)}">${E(host(u))}</a>`).join(', '):''};
+const S={feed:{},players:{},ready:false};let db=null,sample=null,busy=new Set(),timer=0,ticks=0,open=null;
+const say=t=>{$('msg').textContent=t;$('msg').hidden=!t;clearTimeout(say.t);if(t)say.t=setTimeout(()=>$('msg').hidden=true,7000)};
+
+/* Dartscheibe */
+{const o=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],p=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)].map(n=>n.toFixed(1)).join(' ');
+const ring=(a,b,i,c)=>{const s=(i-.5)*Math.PI/10,e=(i+.5)*Math.PI/10;return`<path fill="${c}" d="M${p(b,s)}A${b} ${b} 0 0 1 ${p(b,e)}L${p(a,e)}A${a} ${a} 0 0 0 ${p(a,s)}Z"/>`};
+$('board').innerHTML='<circle r="248" fill="#1c1210"/>'+o.map((n,i)=>{const d=i%2,f=d?'#f3e3c3':'#1c1210',c=d?'#00844a':'#e4183a',a=i*Math.PI/10;return ring(16,190,i,f)+ring(108,120,i,c)+ring(188,200,i,c)+`<text x="${(224*Math.sin(a)).toFixed(1)}" y="${(-224*Math.cos(a)).toFixed(1)}" fill="#fff" font-size="27" font-family="Barlow Condensed,sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">${n}</text>`}).join('')+'<circle r="17" fill="#00844a" stroke="#cfcac2"/><circle r="8" fill="#e4183a"/>'+[16,108,120,188,200].map(r=>`<circle r="${r}" fill="none" stroke="#cfcac2" stroke-width="1.2"/>`).join('')}
+
+const items=()=>arr(S.feed.matches?.items).filter(m=>m&&m.date);
+const liveItems=()=>{const l=S.feed.live;return l&&Date.now()-new Date(l.asOf)<9e5?arr(l.items):[]};
+const known=n=>n&&!/^(tba|offen|sieger|noch offen)/i.test(n);
+const F={players:{},events:{}};let notify=true,alerts=null;let favDoc=null,favOk=false,favBusy=false,favDirty=false,favWhere='',only=false;
+const isP=n=>slug(n)in F.players,mark=n=>isP(n)?' <span class="mark" title="Favorit">★</span>':'';
+const star=(k,id,n)=>{const on=id in F[k];return`<button class="star" data-fav="${k}" data-id="${E(id)}" data-n="${E(n)}" aria-pressed="${on}" aria-label="${E(n)} als Favorit" ${favOk?'':'disabled'}>${on?'★':'☆'}</button>`};
+const pn=(n,w)=>known(n)?`<button class="name ${w?'win':''}" data-p="${E(n)}">${E(n)}${mark(n)}</button>`:'<span class="small">noch offen</span>';
+const row=m=>{const done=m.status==='done',lv=m.status==='live',sc=num(m.sa)&&num(m.sb);
+return`<div class="m ${lv?'live':''}"><time>${lv?'<span class="dot">Live</span>':m.start?ftime(m.start):done?'Beendet':'Zeit offen'}</time><div class="a">${pn(m.a,done&&m.sa>m.sb)}</div><div class="s num">${sc?m.sa+':'+m.sb:'–'}</div><div>${pn(m.b,done&&m.sb>m.sa)}</div><div class="info small">${[m.event,m.round,lv&&m.legs?'Legs '+m.legs:'',num(m.avgA)||num(m.avgB)?`Average ${dec(m.avgA)} / ${dec(m.avgB)}`:'',m.note].filter(Boolean).map(E).join(' · ')}</div></div>`};
+const cals=()=>arr(S.feed.calendar?.items).filter(c=>c&&c.id&&c.from&&c.to);
+const money=c=>num(c.min)&&c.cur?(num(c.max)&&c.max>c.min?nf(c.min,c.cur)+' bis '+nf(c.max,c.cur):'ab '+nf(c.min,c.cur)):c.cat==='Next Gen'?'Kein Ticketverkauf angegeben':'Preis im Ticketshop';
+const buy=c=>host(c.ticketUrl)?`<a class="buy" href="${E(c.ticketUrl)}">Tickets bestellen</a>`:'';
+const span=c=>c.from===c.to?fday(c.from)+' '+c.from.slice(0,4):fday(c.from)+' bis '+fday(c.to)+' '+c.to.slice(0,4);
+const card=c=>`<article class="card"><div class="hd"><div><h3>${E(c.name)}</h3><p class="small">${E(c.cat)}</p></div>${star('events',c.id,c.name)}</div><p>${span(c)}</p><p><strong>${E(c.venue)}</strong>, ${E(c.city)}<br><a class="small" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((c.address||c.venue)+', '+c.city)}">${E(c.address||'Karte öffnen')}</a></p><p class="price">${E(money(c))}</p><p class="small">${[c.status?'Status: '+c.status:'',c.priceNote].filter(Boolean).map(E).join('. ')}</p>${buy(c)}${host(c.infoUrl)?`<a href="${E(c.infoUrl)}">Infos zum Event</a>`:''}${arr(c.sessions).length?`<details data-d="${E(c.id)}"><summary>${c.sessions.length===1?'Session und Preis':c.sessions.length+' Sessions mit Preisen'}</summary>${c.sessions.map(s=>`<div class="sess"><span>${fday(s.date)}, ${E(s.start)} Uhr<br><span class="small">${E(s.label)}. Einlass ${E(s.doors)} Uhr</span></span><span>${num(s.min)?nf(s.min,E(s.cur))+(s.max>s.min?'<br>bis '+nf(s.max,E(s.cur)):''):'–'}</span></div>`).join('')}</details>`:''}</article>`;
+const none=(t)=>`<div class="empty">${E(S.ready?t:'Wird geladen …')}</div>`;
+const age=(id,f)=>{$(id).innerHTML=f?`Stand ${fstamp(f.asOf)}. ${src(f.sources)}`:''};
+function draw(){
+ const t=day(new Date()),from=add(t,-2),to=add(t,7),L=liveItems();
+ const ms=items().filter(m=>m.date>=from&&m.date<=to&&(!only||isP(m.a)||isP(m.b))).sort((x,y)=>(x.date+(x.start||'z')).localeCompare(y.date+(y.start||'z')));
+ let h='';for(let i=-2;i<=7;i++){const d=add(t,i),x=ms.filter(m=>m.date===d),e=arr(S.feed.events?.items).flatMap(v=>arr(v.sessions).filter(s=>s.start&&day(new Date(s.start))===d).map(s=>({...s,ev:v.name})));
+  h+=`<h3 class="day">${i===0?'Heute, ':i===1?'Morgen, ':i===-1?'Gestern, ':''}${fday(d)}</h3>`+(x.length?x.map(row).join(''):e.length&&!only?e.map(s=>`<div class="m"><time>${ftime(s.start)}</time><div style="grid-column:2/-1">${E(s.label)} <span class="small">· ${E(s.ev)} · Paarungen noch nicht veröffentlicht</span></div></div>`).join(''):`<p class="small" style="padding:10px 12px">${only?'Keine Spiele deiner Favoriten.':S.feed.matches?'Keine Spiele bekannt.':'Noch keine Daten.'}</p>`)}
+ $('matches').innerHTML=h;age('a-matches',S.feed.matches);
+ $('live').innerHTML=L.length?L.map(m=>row({...m,status:'live'})).join(''):none(S.feed.live?'Beim letzten Abruf lief kein gefundenes PDC-Spiel.':'Noch kein Live-Stand abgerufen.');age('a-live',S.feed.live);
+ const now=Date.now(),nx=items().sort((x,y)=>(x.date+(x.start||'z')).localeCompare(y.date+(y.start||'z'))).find(m=>m.status!=='done'&&m.start&&new Date(m.start)>now),lm=L[0],c=arr(S.feed.events?.items).flatMap(v=>arr(v.sessions).map(s=>({...s,ev:v.name}))).filter(s=>s.start&&new Date(s.start)>now).sort((a,b)=>new Date(a.start)-new Date(b.start))[0],m=lm||nx;
+ $('hero').innerHTML=m?`<p>${lm?'Jetzt live':'Nächstes Spiel: '+fday(m.date)+', '+ftime(m.start)+' Uhr'}</p><p class="vs">${E(m.a)} ${lm&&num(m.sa)?m.sa+':'+m.sb:'–'} ${E(m.b)}</p><p>${E([m.event,m.round].filter(Boolean).join(', '))}</p>`:c?`<p>Nächste Session: ${fday(day(new Date(c.start)))}, ${ftime(c.start)} Uhr</p><p class="vs">${E(c.label)}</p><p>${E(c.ev)}</p>`:`<p>${S.ready?'Kein kommendes Spiel gespeichert. Unter „Spiele“ lässt sich der Plan aktualisieren.':'Spieldaten werden geladen …'}</p>`;
+ $('events').innerHTML=arr(S.feed.events?.items).map(v=>`<article class="ev"><h3>${E(v.name)}</h3>${(c=>c?`<div class="tools">${star('events',c.id,c.name)}<span>${E(money(c))}</span>${buy(c)}</div>${c.priceNote?`<p class="small">${E(c.priceNote)}</p>`:''}`:'')(cals().find(c=>c.from===v.from&&c.to===v.to))}<p>${E([v.tour,v.venue,v.from&&v.to?(v.from===v.to?fday(v.from):fday(v.from)+' bis '+fday(v.to)):'',v.prize].filter(Boolean).join(' · '))}</p>${v.note?`<p class="small">${E(v.note)}</p>`:''}${arr(v.sessions).filter(s=>s.start&&day(new Date(s.start))>=from).map(s=>`<div class="tv"><div><strong>${fday(day(new Date(s.start)))}</strong><br>${ftime(s.start)} Uhr</div><div>${E(s.label)}<br>${arr(s.tv).map(b=>`<strong>${E(b.name)}</strong> <span class="small">${E([b.time?'ab '+b.time+' Uhr':'Sendezeit offen',b.kind].filter(Boolean).join(', '))}</span>`).join('<br>')||'<span class="small">Sender noch offen</span>'}</div></div>`).join('')}</article>`).join('')||none('Noch keine Events gespeichert.');age('a-events',S.feed.events);
+ for(const[k,f]of[['world','rankingWorld'],['europe','rankingEurope']]){const r=S.feed[f];$(k).innerHTML=arr(r?.rows).length?`<table><thead><tr><th>Platz</th><th>Spieler</th><th>Preisgeld</th></tr></thead><tbody>${r.rows.map(p=>`<tr><td>${E(p.r)}</td><td>${star('players',slug(p.name),p.name)}${pn(p.name)} <span class="small">${E(p.nat)}</span></td><td>${gbp(p.money)}</td></tr>`).join('')}</tbody></table>`:none('Noch keine Rangliste gespeichert.');age('a-'+k,r);if(r?.note)$('a-'+k).append('. '+r.note)}
+ $('news').innerHTML=arr(S.feed.news?.items).map(n=>`<article>${host(n.url)?`<a href="${E(n.url)}">${E(n.title)}</a>`:`<strong>${E(n.title)}</strong>`}<p>${E(n.summary)}</p><p class="small">${E([n.date?fstamp(n.date):'',host(n.url)].filter(Boolean).join(' · '))}</p></article>`).join('')||none('Noch keine News gespeichert.');$('a-news').textContent=S.feed.news?'Stand '+fstamp(S.feed.news.asOf):'';
+ const up=cals().filter(c=>c.to>=t),cs=$('cat').value,kinds=[...new Set(up.map(c=>c.cat))],op=new Set([...document.querySelectorAll('details[open]')].map(d=>d.parentNode.parentNode.id+d.dataset.d));
+ if($('cat').options.length!==kinds.length+1)$('cat').innerHTML='<option value="">Alle</option>'+kinds.map(k=>`<option ${k===cs?'selected':''}>${E(k)}</option>`).join('');
+ $('cal').innerHTML=up.filter(c=>!cs||c.cat===cs).map(card).join('')||none('Noch keine Termine gespeichert.');age('a-cal',S.feed.calendar);
+ const fp=Object.entries(F.players),fe=cals().filter(c=>c.id in F.events),all=items().sort((x,y)=>(x.date+(x.start||'')).localeCompare(y.date+(y.start||'')));
+ $('favpl').innerHTML=fp.map(([id,n])=>{const w=arr(S.feed.rankingWorld?.rows).find(x=>slug(x.name)===id),g=all.filter(m=>slug(m.a)===id||slug(m.b)===id),l=g.filter(m=>m.status==='done').pop(),x=g.find(m=>m.status!=='done'&&m.date>=t),q=S.players[id];return`<div class="pl"><div style="flex:1"><button class="name" data-p="${E(n)}"><strong>${E(n)}</strong></button><p class="small">${[w?'Weltrangliste Platz '+w.r:'',num(q?.titleCount)?q.titleCount+' Titel '+q.year:'',num(q?.moneyYear)?gbp(q.moneyYear):''].filter(Boolean).map(E).join(' · ')}</p><p>${x?`Nächstes Spiel: ${fday(x.date)}${x.start?', '+ftime(x.start)+' Uhr':''}, ${E(x.a)} – ${E(x.b)}`:'Kein kommendes Spiel gespeichert.'}</p>${l?`<p class="small">Zuletzt: ${E(l.a)} ${E(l.sa)}:${E(l.sb)} ${E(l.b)}</p>`:''}</div>${star('players',id,n)}</div>`}).join('')||none('Noch keine Spieler. Der Stern neben einem Namen in „Spieler“ oder „Ranglisten“ fügt ihn hier hinzu.');
+ $('favev').innerHTML=fe.map(card).join('')||none('Noch keine Events. Der Stern unter „Tickets“ fügt eines hinzu.');
+ $('ntf').disabled=!favOk||!favDoc;$('ntf').setAttribute('aria-pressed',notify);$('ntf').textContent='Benachrichtigungen '+(notify?'an':'aus');
+ $('alerts').innerHTML=arr(alerts?.items).slice(-15).reverse().map(a=>`<div class="pl"><p style="padding:10px 0"><span class="small">${E(fstamp(a.at))}</span><br>${E(a.text)}</p></div>`).join('')||none('Noch keine Benachrichtigungen.');
+ $('favinfo').textContent=favOk?favWhere:'Favoriten werden geladen …';
+ for(const d of document.querySelectorAll('details'))if(op.has(d.parentNode.parentNode.id+d.dataset.d))d.open=true;
+ plist();if(open)pdraw();
+}
+/* Favoriten: pro Person in der Datenbank, sonst im Browser */
+const take=v=>{notify=v?.notify!==false;for(const k of['players','events'])F[k]=v&&typeof v[k]==='object'&&v[k]?{...v[k]}:{}};
+function local(){try{take(JSON.parse(localStorage.getItem('darts-favoriten')||'null'))}catch{}favOk=true;favWhere='Hier nur in diesem Browser gespeichert.';draw()}
+async function favSave(){if(favBusy){favDirty=true;return}favBusy=true;
+ do{favDirty=false;const v={players:{...F.players},events:{...F.events},notify};try{if(favDoc)await favDoc.set(v);else localStorage.setItem('darts-favoriten',JSON.stringify(v))}catch{say('Favorit konnte nicht gespeichert werden. Bitte erneut versuchen.')}}while(favDirty);favBusy=false}
+function favToggle(b){if(!favOk)return;const{fav:k,id,n}=b.dataset;if(id in F[k])delete F[k][id];else F[k][id]=n;const inDlg=$('phead').contains(b);draw();(inDlg?$('phead'):document.querySelector('main>section:not([hidden])')).querySelector(`.star[data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true});favSave()}
+async function favInit(user){const id=db&&user?await user.id().catch(()=>null):null;if(!id)return local();
+ favDoc=db.doc('data/users/'+id+'/favoriten');db.doc('data/users/'+id+'/benachrichtigungen').onSnapshot(s=>{if(!s.exists)return;const o=arr(alerts?.items).length,first=!alerts;alerts=s.data();const n=arr(alerts.items);if(!first&&n.length>o)say(n[n.length-1].text);draw()},()=>{});favDoc.onSnapshot(s=>{if(favBusy)return;if(!s.exists&&s.metadata?.fromCache)return;take(s.exists?s.data():null);favOk=true;favWhere='Für dein Konto gespeichert, auf allen Geräten.';draw()},()=>{if(!favOk){favDoc=null;local()}})}
+function names(){const m=new Map;for(const n of[...arr(S.feed.rankingWorld?.rows).map(p=>p.name),...arr(S.feed.rankingEurope?.rows).map(p=>p.name),...Object.values(S.players).map(p=>p.name),...items().flatMap(x=>[x.a,x.b])])if(known(n)&&!m.has(slug(n)))m.set(slug(n),n);return[...m.values()]}
+function plist(){const q=slug($('q').value),l=names().filter(n=>slug(n).includes(q));$('plist').innerHTML=l.map(n=>`<div class="pl">${pn(n)}${star('players',slug(n),n)}</div>`).join('')||($('q').value.trim().length>2?`<button class="go" data-p="${E($('q').value.trim())}">„${E($('q').value.trim())}“ nachschlagen</button>`:none('Noch keine Spieler gespeichert.'))}
+function pdraw(){const p=S.players[slug(open)]||{},f=l=>arr(l?.rows).find(x=>slug(x.name)===slug(open)),w=f(S.feed.rankingWorld),e=f(S.feed.rankingEurope),y=p.year||new Date().getFullYear(),T=arr(p.titles);
+ $('pname').textContent=open;$('pstar').innerHTML=star('players',slug(open),open);$('psub').textContent=[p.nat||w?.nat,p.nickname].filter(Boolean).join(' · ');
+ const st=[[num(p.titleCount)?p.titleCount:T.length||'–','Titel '+y],[dec(p.avgYear),'3-Darts-Average '+y+(num(p.avgYear)&&p.avgAsOf?', Stand '+fstamp(p.avgAsOf):'')],[gbp(p.moneyYear),'Preisgeld '+y],[w?w.r+'.':'–','PDC-Weltrangliste'],[e?e.r+'.':'–','European Tour Order of Merit'],[dec(p.bestAvg),'Höchster Average '+y],[num(p.checkoutPct)?dec(p.checkoutPct)+' %':'–','Checkout-Quote '+y],[num(p.nineDarters)?p.nineDarters:'–','9-Darter '+y],[gbp(w?.money),'Ranglistengeld, 2 Jahre']];
+ const g=items().filter(m=>[m.a,m.b].some(n=>slug(n)===slug(open)));
+ $('pbody').innerHTML=`<div class="stats">${st.map(([v,l])=>`<div><div class="num">${E(v)}</div><div class="small">${E(l)}</div></div>`).join('')}</div>${T.length?`<div><h3>Gewonnene Events ${E(y)}</h3><ul>${T.map(t=>`<li>${E(t)}</li>`).join('')}</ul></div>`:''}${p.note?`<p>${E(p.note)}</p>`:''}${g.length?`<div><h3>Spiele</h3>${g.map(m=>`<p class="small">${fday(m.date)}</p>`+row(m)).join('')}</div>`:''}<p class="small">${p.asOf?`Stand ${fstamp(p.asOf)}. ${src(p.sources)}. `:''}Ein Strich bedeutet: kein belegter Wert gespeichert.</p><button class="go" id="pgo" ${busy.has('player')?'disabled':''}>${busy.has('player')?'Suche läuft …':p.asOf?'Statistik aktualisieren':'Statistik im Web suchen'}</button>`}
+function show(n){open=n;pdraw();if(!$('pd').open)$('pd').showModal()}
+
+/* Aktualisierung per Websuche */
+const base=()=>`Heute ist ${day(new Date())}, ${ftime(new Date())} Uhr deutscher Zeit. Suche im Web nach aktuellen Darts-Daten (PDC und PDC Europe). Übernimm nur Werte, die eine gefundene Quelle ausdrücklich nennt; Unbekanntes ist null oder fehlt. Nichts schätzen, nichts aus dem Gedächtnis. Achte darauf, dass die Quelle zum richtigen Jahr gehört. Texte auf Deutsch. Antworte nur mit JSON. "sources" ist die Liste der benutzten https-URLs. Zeitpunkte als ISO mit Zeitzone. Format: `;
+const M='{"date":"YYYY-MM-DD","start":ISO|null,"event":"","round":"","a":"Spieler","b":"Spieler","sa":Zahl|null,"sb":Zahl|null,"avgA":Zahl|null,"avgB":Zahl|null,"status":"done|planned"}';
+const R='{"asOf":"YYYY-MM-DD","rows":[{"r":1,"name":"","nat":"ENG","money":Zahl in GBP}],"sources":[]}';
+const Q={
+ matches:()=>`{"items":[${M}],"sources":[]}. Alle Spiele von ${add(day(new Date()),-2)} bis ${add(day(new Date()),7)}.`,
+ live:()=>`{"items":[{"date":"YYYY-MM-DD","event":"","round":"","a":"","b":"","sa":Sätze oder Legs,"sb":Zahl,"legs":"Legs im laufenden Satz oder null","avgA":Zahl|null,"avgB":Zahl|null}],"sources":[]}. Nur Spiele, die genau jetzt laufen. Läuft keines oder ist der Stand nicht belegt: leere Liste.`,
+ events:()=>`{"items":[{"name":"","tour":"PDC|PDC Europe","venue":"","from":"YYYY-MM-DD","to":"YYYY-MM-DD","prize":"","sessions":[{"start":ISO,"label":"","tv":[{"name":"Sender","kind":"Free-TV|Stream|Pay-TV","time":"HH:MM"|null}]}]}],"sources":[]}. Laufende Events und die der nächsten 7 Tage, mit Sendern in Deutschland, Österreich und der Schweiz.`,
+ rankings:()=>`{"world":${R},"europe":${R}}. world: PDC Order of Merit, Top 32. europe: PDC European Tour Order of Merit, Top 32.`,
+ calendar:()=>`{"items":[{"id":"","min":Zahl|null,"max":Zahl|null,"cur":"€|£|CHF|PLN|CZK|HUF","status":"im Verkauf|ausverkauft|null","priceNote":"kurze Preisangabe mit Shop oder null"}],"sources":[]}. Aktuelle offizielle Ticketpreise, keine Wiederverkaufspreise, für: ${JSON.stringify(cals().filter(c=>c.to>=day(new Date())&&c.cat!=='Next Gen').slice(0,8).map(c=>({id:c.id,name:c.name,ort:c.city,datum:c.from})))}. id unverändert übernehmen.`,
+ news:()=>`{"items":[{"title":"","summary":"ein bis zwei eigene Sätze","date":"YYYY-MM-DD","url":"https"}]}. Die 8 wichtigsten Meldungen der letzten Tage.`,
+ player:()=>`{"name":"","nat":"","nickname":"","year":${new Date().getFullYear()},"titleCount":Zahl|null,"titles":["Event"],"avgYear":Zahl|null,"bestAvg":Zahl|null,"checkoutPct":Zahl|null,"nineDarters":Zahl|null,"moneyYear":Zahl in GBP|null,"note":"Stichtag der Werte oder null","sources":[]}. Jahresstatistik von ${JSON.stringify(String(open).slice(0,60))}. moneyYear ist nur im Kalenderjahr erspieltes Preisgeld, nicht das Zweijahresgeld der Order of Merit.`};
+async function save(path,val){if(!db)return;try{await db.doc(path).set(val)}catch{/* Betrachter ohne Schreibrecht sehen das Ergebnis nur lokal */}}
+async function refresh(k){
+ if(busy.has(k))return false;if(!sample){say('Die Websuche steht in dieser Ansicht nicht zur Verfügung.');return false}
+ busy.add(k);btn();if(k==='player')pdraw();const who=open;let ok=false;
+ try{const lim=await sample.limits();if(!lim?.webSearch)throw{code:'nosearch'};
+  const v=await sample.json(base()+Q[k](),{webSearch:true,modelTier:'default'}),at=new Date().toISOString();if(!v||typeof v!=='object')throw{};
+  if(k==='rankings'){for(const[a,f]of[['world','rankingWorld'],['europe','rankingEurope']])if(arr(v[a]?.rows).length>=10&&arr(v[a].sources).some(host)){S.feed[f]=v[a];ok=true;await save('feed/'+f,v[a])}if(!ok)throw{code:'empty'}}
+  else if(k==='player'){if(!arr(v.sources).some(host))throw{code:'empty'};const clean={...(S.players[slug(who)]||{}),...Object.fromEntries(Object.entries(v).filter(([,x])=>x!=null&&x!==''&&!(Array.isArray(x)&&!x.length))),name:who,asOf:at};if(num(v.avgYear))clean.avgAsOf=at.slice(0,10);S.players[slug(who)]=clean;await save('players/'+slug(who),clean)}
+  else{const l=arr(v.items);if(k!=='live'&&(!l.length||k!=='news'&&!arr(v.sources).some(host)))throw{code:'empty'};let it=l;
+   if(k==='matches'){const key=m=>[m.date,...[slug(m.a),slug(m.b)].sort()].join(),n=new Map(items().map(m=>[key(m),m]));for(const m of l)if(m?.date&&m.a&&m.b){const o=n.get(key(m)),sw=o&&slug(o.a)!==slug(m.a),x=sw?{...m,a:m.b,b:m.a,sa:m.sb,sb:m.sa,avgA:m.avgB,avgB:m.avgA}:m;n.set(key(m),{...(o||{}),...Object.fromEntries(Object.entries(x).filter(([,z])=>z!=null))})}it=[...n.values()].filter(m=>m.date>=add(day(new Date()),-14))}
+   if(k==='calendar'){const n=new Map(l.map(x=>[x?.id,x]));let hit=0;it=cals().map(c=>{const x=n.get(c.id);if(!x)return c;const y={...c};if(num(x.min)&&x.cur){y.min=x.min;y.max=num(x.max)?x.max:x.min;y.cur=String(x.cur).slice(0,4);y.priceNote='';hit=1}if(x.priceNote){y.priceNote=String(x.priceNote).slice(0,200);hit=1}if(x.status){y.status=String(x.status).slice(0,40);hit=1}return y});if(!hit)throw{code:'empty'}}
+   S.feed[k]={items:it,sources:arr(v.sources),asOf:at};await save('feed/'+k,S.feed[k])}
+  ok=true;say('Aktualisiert.')}
+ catch(e){say(e?.code==='rate_limited'?'Limit erreicht. Bitte später erneut versuchen.':e?.code==='not_granted'?'Ohne Zustimmung zur Websuche ist kein Abruf möglich.':e?.code==='empty'?'Keine belegten neuen Daten gefunden. Der bisherige Stand bleibt.':e?.code==='nosearch'?'Die Websuche ist für dieses Konto hier nicht verfügbar.':'Abruf fehlgeschlagen. Der bisherige Stand bleibt.')}
+ busy.delete(k);btn();draw();return ok}
+function btn(){for(const b of document.querySelectorAll('[data-r]')){b.dataset.t??=b.textContent;const x=busy.has(b.dataset.r);b.disabled=x;b.textContent=x?'Suche läuft …':b.dataset.t}}
+function stop(t){clearTimeout(timer);timer=0;ticks=0;$('auto').textContent='Auto-Ticker starten';$('auto').setAttribute('aria-pressed','false');if(t)say(t)}
+async function tick(){if(!timer)return;if(!document.hidden){const ok=await refresh('live');if(!timer)return;if(!ok)return stop();if(++ticks>=40)return stop('Auto-Ticker nach zwei Stunden beendet.')}timer=setTimeout(tick,180000)}
+$('auto').onclick=()=>{if(timer)return stop('Auto-Ticker beendet.');timer=1;$('auto').textContent='Auto-Ticker beenden (alle 3 Min.)';$('auto').setAttribute('aria-pressed','true');tick()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fav)favToggle(b);else if(b.id==='ntf'){notify=!notify;draw();favSave()}else if(b.id==='only'){only=!only;b.setAttribute('aria-pressed',only);draw()}else if(b.dataset.p)show(b.dataset.p);else if(b.dataset.r)refresh(b.dataset.r);else if(b.id==='pgo')refresh('player');else if(b.id==='pclose')$('pd').close()});
+$('pd').addEventListener('close',()=>open=null);$('q').addEventListener('input',plist);$('cat').addEventListener('change',draw);
+function route(){const v=['spiele','live','sender','tickets','ranglisten','spieler','news','favoriten'].find(x=>'#'+x===location.hash)||'spiele';for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-'+v;for(const a of document.querySelectorAll('nav a'))if(a.hash==='#'+v){a.setAttribute('aria-current','page');const n=a.parentNode;n.scrollLeft=a.offsetLeft-n.offsetLeft-40}else a.removeAttribute('aria-current')}
+addEventListener('hashchange',route);route();draw();setInterval(()=>{if(!open)draw()},60000);
+const late=setTimeout(()=>{S.ready=true;draw()},10000);
+(async()=>{const u=n=>window.claude?.use?window.claude.use(n).catch(()=>null):null;
+ u('sample')?.then(s=>sample=s);
+ u('desktop')?.then(async d=>{if(!d?.app)return;const f=await(await fetch('icon-256.png')).blob(),u=await new Promise((a,b)=>{const x=new FileReader;x.onload=()=>a(x.result);x.onerror=b;x.readAsDataURL(f)});await d.app.dock.setIcon(u)}).catch(()=>{});db=await u('db');u('user')?.then(favInit)??local();if(!db){clearTimeout(late);S.ready=true;return draw()}
+ const fail=()=>{S.ready=true;draw();say('Gespeicherte Daten konnten nicht geladen werden.')};
+ db.collection('feed').onSnapshot(q=>{for(const d of q.docs)S.feed[d.id]=d.data();clearTimeout(late);S.ready=true;draw()},fail);
+ db.collection('players').onSnapshot(q=>{for(const d of q.docs)S.players[d.id]=d.data();draw()},fail)})();
+}
+</script></body></html>
