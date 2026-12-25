@@ -60,7 +60,7 @@ footer{background:#1c1210;color:#fff;padding-block:24px;font-size:14px}
 <section id="v-ranglisten" hidden><div class="top"><h2>Ranglisten</h2><button data-r="rankings">Ranglisten aktualisieren</button></div><div class="two"><div><h3>PDC Order of Merit</h3><p class="small" id="a-world"></p><div id="world"></div></div><div><h3>European Tour Order of Merit</h3><p class="small" id="a-europe"></p><div id="europe"></div></div></div></section>
 <section id="v-spieler" hidden><div class="top"><div><h2>Spieler</h2><p class="small">Name antippen für die Jahresstatistik.</p></div><label>Suchen <input id="q" type="search" placeholder="z. B. Schindler" autocomplete="off"></label></div><div id="plist"></div></section>
 <section id="v-news" hidden><div class="top"><div><h2>News</h2><p class="small" id="a-news"></p></div><button data-r="news">News aktualisieren</button></div><div id="news" class="news"></div></section>
-<section id="v-favoriten" hidden><div class="top"><div><h2>Favoriten</h2><p class="small" id="favinfo"></p></div><button id="ntf" aria-pressed="true" disabled>Benachrichtigungen an</button></div><p class="small" id="ntfinfo">Lieblingsspieler: Hinweis etwa 30 Minuten vor dem Spiel und nach dem Ende mit Ergebnis, Gegner und Event. Neue Favoriten werden täglich gegen 11 und 18 Uhr übernommen. Anwurfzeiten können sich verschieben.</p><h3 class="sub">Spieler</h3><div id="favpl"></div><h3 class="sub">Events</h3><div id="favev"></div><h3 class="sub">Letzte Benachrichtigungen</h3><div id="alerts"></div></section>
+<section id="v-favoriten" hidden><div class="top"><div><h2>Favoriten</h2><p class="small" id="favinfo"></p></div><button id="ntf" aria-pressed="true" disabled>Benachrichtigungen an</button></div><p class="small" id="ntfinfo">Lieblingsspieler: Hinweis etwa 30 Minuten vor dem Spiel und nach dem Ende mit Ergebnis, Gegner und Event. Neue Favoriten werden täglich gegen 11 und 18 Uhr übernommen. Dafür liegt eine Kopie der Spielernamen in deinem Konto, „aus“ löscht sie. Bei mehreren Geräten gilt das zuletzt geänderte. Anwurfzeiten können sich verschieben.</p><h3 class="sub">Spieler</h3><div id="favpl"></div><h3 class="sub">Events</h3><div id="favev"></div><h3 class="sub">Letzte Benachrichtigungen</h3><div id="alerts"></div></section>
 </main>
 <footer><div class="wrap">Inoffizielles Fanprojekt, ohne Verbindung zur PDC oder PDC Europe. Angaben ohne Gewähr. „Aktualisieren“ nutzt die Websuche über das eigene Claude-Konto.</div></footer>
 <dialog id="pd" aria-labelledby="pname"><div id="phead"><div><h2 id="pname"></h2><p id="psub"></p></div><div class="tools"><span id="pstar"></span><button id="pclose">Schließen</button></div></div><div id="pbody"></div></dialog>
@@ -128,14 +128,19 @@ function draw(){
  for(const d of document.querySelectorAll('details'))if(op.has(d.parentNode.parentNode.id+d.dataset.d))d.open=true;
  plist();if(open)pdraw();
 }
-/* Favoriten: pro Person in der Datenbank, sonst im Browser */
-const take=v=>{notify=v?.notify!==false;for(const k of['players','events'])F[k]=v&&typeof v[k]==='object'&&v[k]?{...v[k]}:{}};
-function local(){try{take(JSON.parse(localStorage.getItem('darts-favoriten')||'null'))}catch{}favOk=true;favWhere='Hier nur in diesem Browser gespeichert.';draw()}
-async function favSave(){if(favBusy){favDirty=true;return}favBusy=true;
- do{favDirty=false;const v={players:{...F.players},events:{...F.events},notify};try{if(favDoc)await favDoc.set(v);else localStorage.setItem('darts-favoriten',JSON.stringify(v))}catch{say('Favorit konnte nicht gespeichert werden. Bitte erneut versuchen.')}}while(favDirty);favBusy=false}
+/* Favoriten: liegen auf dem Gerät. Nur bei aktiven Benachrichtigungen geht eine Kopie der Spielernamen ins Konto, weil die geplante Aufgabe den Gerätespeicher nicht lesen kann. */
+const LS='darts-favoriten',take=v=>{notify=v?.notify!==false;for(const k of['players','events'])F[k]=v&&typeof v[k]==='object'&&v[k]?{...v[k]}:{}};
+let hadLocal=false,favTouched=false;
+function favLoad(){try{const s=localStorage.getItem(LS);if(s){take(JSON.parse(s));hadLocal=true}favWhere='Auf diesem Gerät gespeichert.'}catch{favWhere='Dieser Browser erlaubt kein dauerhaftes Speichern. Favoriten gelten nur, solange die Seite offen ist.'}favOk=true}
+function favSave(){favTouched=true;try{localStorage.setItem(LS,JSON.stringify({players:F.players,events:F.events,notify}))}catch{say('Der Favorit konnte auf diesem Gerät nicht dauerhaft gespeichert werden.')}favCopy()}
+async function favCopy(){if(!favDoc)return;if(favBusy){favDirty=true;return}favBusy=true;
+ do{favDirty=false;try{await favDoc.set({players:notify?{...F.players}:{},notify,geraet:true})}catch{say('Auf dem Gerät gespeichert, aber die Benachrichtigungen konnten nicht angepasst werden.')}}while(favDirty);favBusy=false}
 function favToggle(b){if(!favOk)return;const{fav:k,id,n}=b.dataset;if(id in F[k])delete F[k][id];else F[k][id]=n;const inDlg=$('phead').contains(b);draw();(inDlg?$('phead'):document.querySelector('main>section:not([hidden])')).querySelector(`.star[data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true});favSave()}
-async function favInit(user){const id=db&&user?await user.id().catch(()=>null):null;if(!id)return local();
- favDoc=db.doc('data/users/'+id+'/favoriten');db.doc('data/users/'+id+'/benachrichtigungen').onSnapshot(s=>{if(!s.exists)return;const o=arr(alerts?.items).length,first=!alerts;alerts=s.data();const n=arr(alerts.items);if(!first&&n.length>o)say(n[n.length-1].text);draw()},()=>{});favDoc.onSnapshot(s=>{if(favBusy)return;if(!s.exists&&s.metadata?.fromCache)return;take(s.exists?s.data():null);favOk=true;favWhere='Für dein Konto gespeichert, auf allen Geräten.';draw()},()=>{if(!favOk){favDoc=null;local()}})}
+async function favInit(user){const id=db&&user?await user.id().catch(()=>null):null;if(!id)return;
+ const doc=db.doc('data/users/'+id+'/favoriten');try{const s=await doc.get();favDoc=doc;
+  // Einmalige Übernahme von Favoriten aus der früheren Kontospeicherung
+  if(s.exists&&!s.data().geraet&&!hadLocal&&!favTouched){take(s.data());favSave()}else if(favTouched)favCopy();draw()}catch{}
+ db.doc('data/users/'+id+'/benachrichtigungen').onSnapshot(s=>{if(!s.exists)return;const o=arr(alerts?.items).length,first=!alerts;alerts=s.data();const n=arr(alerts.items);if(!first&&n.length>o)say(n[n.length-1].text);draw()},()=>{});}
 function names(){const m=new Map;for(const n of[...arr(S.feed.rankingWorld?.rows).map(p=>p.name),...arr(S.feed.rankingEurope?.rows).map(p=>p.name),...Object.values(S.players).map(p=>p.name),...items().flatMap(x=>[x.a,x.b])])if(known(n)&&!m.has(slug(n)))m.set(slug(n),n);return[...m.values()]}
 function plist(){const q=slug($('q').value),l=names().filter(n=>slug(n).includes(q));$('plist').innerHTML=l.map(n=>`<div class="pl">${pn(n)}${star('players',slug(n),n)}</div>`).join('')||($('q').value.trim().length>2?`<button class="go" data-p="${E($('q').value.trim())}">„${E($('q').value.trim())}“ nachschlagen</button>`:none('Noch keine Spieler gespeichert.'))}
 function pdraw(){const p=S.players[slug(open)]||{},f=l=>arr(l?.rows).find(x=>slug(x.name)===slug(open)),w=f(S.feed.rankingWorld),e=f(S.feed.rankingEurope),y=p.year||new Date().getFullYear(),T=arr(p.titles);
@@ -179,11 +184,11 @@ $('auto').onclick=()=>{if(timer)return stop('Auto-Ticker beendet.');timer=1;$('a
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fav)favToggle(b);else if(b.id==='ntf'){notify=!notify;draw();favSave()}else if(b.id==='only'){only=!only;b.setAttribute('aria-pressed',only);draw()}else if(b.dataset.p)show(b.dataset.p);else if(b.dataset.r)refresh(b.dataset.r);else if(b.id==='pgo')refresh('player');else if(b.id==='pclose')$('pd').close()});
 $('pd').addEventListener('close',()=>open=null);$('q').addEventListener('input',plist);$('cat').addEventListener('change',draw);
 function route(){const v=['spiele','live','sender','tickets','ranglisten','spieler','news','favoriten'].find(x=>'#'+x===location.hash)||'spiele';for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-'+v;for(const a of document.querySelectorAll('nav a'))if(a.hash==='#'+v){a.setAttribute('aria-current','page');const n=a.parentNode;n.scrollLeft=a.offsetLeft-n.offsetLeft-40}else a.removeAttribute('aria-current')}
-addEventListener('hashchange',route);route();draw();setInterval(()=>{if(!open)draw()},60000);
+addEventListener('hashchange',route);favLoad();route();draw();setInterval(()=>{if(!open)draw()},60000);
 const late=setTimeout(()=>{S.ready=true;draw()},10000);
 (async()=>{const u=n=>window.claude?.use?window.claude.use(n).catch(()=>null):null;
  u('sample')?.then(s=>sample=s);
- u('desktop')?.then(async d=>{if(!d?.app)return;const f=await(await fetch('icon-256.png')).blob(),u=await new Promise((a,b)=>{const x=new FileReader;x.onload=()=>a(x.result);x.onerror=b;x.readAsDataURL(f)});await d.app.dock.setIcon(u)}).catch(()=>{});db=await u('db');u('user')?.then(favInit)??local();if(!db){clearTimeout(late);S.ready=true;return draw()}
+ u('desktop')?.then(async d=>{if(!d?.app)return;const f=await(await fetch('icon-256.png')).blob(),u=await new Promise((a,b)=>{const x=new FileReader;x.onload=()=>a(x.result);x.onerror=b;x.readAsDataURL(f)});await d.app.dock.setIcon(u)}).catch(()=>{});db=await u('db');u('user')?.then(favInit);if(!db){clearTimeout(late);S.ready=true;return draw()}
  const fail=()=>{S.ready=true;draw();say('Gespeicherte Daten konnten nicht geladen werden.')};
  db.collection('feed').onSnapshot(q=>{for(const d of q.docs)S.feed[d.id]=d.data();clearTimeout(late);S.ready=true;draw()},fail);
  db.collection('players').onSnapshot(q=>{for(const d of q.docs)S.players[d.id]=d.data();draw()},fail)})();

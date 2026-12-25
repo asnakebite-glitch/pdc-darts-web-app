@@ -19,7 +19,7 @@ Sie zeigt Spiele der letzten 2 und nächsten 7 Tage, Live-Stände, TV-Zeiten, Te
 
 Die App läuft als Artefakt auf claude.ai und nutzt dort Datenbank (`db`), Websuche (`sample`), Nutzerkennung (`user`) und Desktop-Icon (`desktop`). Direkt im Browser oder auf GitHub Pages geöffnet erscheint nur die Oberfläche ohne Daten; die JSON-Dateien liest sie nicht selbst ein.
 
-Die laufenden Daten liegen in der Datenbank des Artefakts, `daten/` ist nur ein Ausgangsstand. Favoriten sind nicht enthalten. Die Benachrichtigungen verschickt eine geplante Aufgabe in Claude, nicht dieser Code.
+Die laufenden Daten liegen in der Datenbank des Artefakts, `daten/` ist nur ein Ausgangsstand. Favoriten speichert die App im Browser des Geräts (`localStorage`). Nur bei eingeschalteten Benachrichtigungen legt sie eine Kopie der Spielernamen in der Datenbank ab, privat für das jeweilige Konto. Die Benachrichtigungen verschickt eine geplante Aufgabe in Claude, nicht dieser Code.
 
 ## Skripte in `werkzeuge/`
 
