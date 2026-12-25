@@ -11,7 +11,7 @@ for k,v in {'ENG':"Luke Littler;Luke Humphries;Ross Smith;James Wade;Nathan Aspi
   for n in v.split(';'): nat[n]=k
 rk=lambda f,i,j,n:[{'r':int(c[0]),'name':c[i],'nat':nat.get(c[i],''),'money':round(float(c[j])*1000)} for c in table(f)[:n]]
 def w(p,d): json.dump(d,open('db/'+p+'.json','w'),ensure_ascii=False)
-w('feed/rankingWorld',{'asOf':now,'sources':[DR],'rows':rk('oom.html',2,3,64),'note':'Live-Rangliste während der WM, das bisher sichere WM-Preisgeld ist eingerechnet. Offizieller Stand vor der WM: 29. November 2026.'})
+w('feed/rankingWorld',{'asOf':now,'sources':[DR],'rows':rk('oom.html',2,3,999),'note':'Live-Rangliste während der WM, das bisher sichere WM-Preisgeld ist eingerechnet. Offizieller Stand vor der WM: 29. November 2026.'})
 w('feed/rankingEurope',{'asOf':now,'sources':[DR+'eurotour'],'rows':rk('eurotour.html',1,2,64),'note':'Endstand nach 15 Turnieren der European Tour 2026.'})
 sl=lambda s:re.sub(r'[^a-z0-9]+','-',''.join(c for c in unicodedata.normalize('NFD',s) if not unicodedata.combining(c)).lower()).strip('-')
 ET=['Poland Darts Open','European Darts Trophy','Belgian Darts Open','German Darts Grand Prix','European Darts Grand Prix','Austrian Darts Open','International Darts Open','Baltic Sea Darts Open','Slovak Darts Open','European Darts Open','Hungarian Darts Trophy','Czech Darts Open','Flanders Darts Trophy','Swiss Darts Trophy','Dutch Darts Championship']
