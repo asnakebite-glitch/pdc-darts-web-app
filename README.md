@@ -17,6 +17,7 @@ Sie zeigt Spiele der letzten 2 und nächsten 7 Tage, Live-Stände, TV-Zeiten, Te
 | `test/live.js` | Prüft den Live-Reiter und den Schutz vor verwechselten Partien |
 | `test/preisgeld.js` | Prüft die Preisgeldseite |
 | `test/reload.js` | Prüft Aktualisieren-Knopf und Herunterziehen |
+| `test/menue.js` | Prüft Leiste unten, „Mehr“ und obere Leiste |
 | `werkzeuge/` | Einmal-Skripte, mit denen der Datenstand entstand |
 
 ## Betrieb

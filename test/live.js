@@ -1,5 +1,5 @@
 // Prüft Live-Reiter und Schutz vor verwechselten Partien: node test/live.js
-const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert'),D=path.resolve(__dirname,'..')+'/';
+const geh=require('./geh.js'),{chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert'),D=path.resolve(__dirname,'..')+'/';
 const at='2026-12-27T14:05:00+01:00',W='World Darts Championship',m=(a,b,start)=>({date:start.slice(0,10),start,event:W,round:'3. Runde',a,b,status:'planned'});
 const items=[m('Adam Gawlas','Jermaine Wattimena','2026-12-27T13:45:00+01:00'),m('Cor Dekker','Kevin Doets','2026-12-27T15:15:00+01:00'),m('Ross Smith','Niels Zonneveld','2026-12-28T20:15:00+01:00')];
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:390,height:844}}),err=[];p.on('pageerror',e=>err.push(e.message));await p.clock.install({time:new Date(at)});
@@ -9,5 +9,5 @@ assert.match(await T('#hero'),/Läuft laut Spielplan/);assert.match(await T('#li
 await go('#reload');assert.match(await T('#live'),/keinen aktuellen Stand gefunden/);assert.match(await p.evaluate(()=>q),/Adam Gawlas gegen Jermaine Wattimena/);
 fs.mkdirSync(D+'test/bilder',{recursive:true});await p.screenshot({path:D+'test/bilder/live.png'});
 await p.evaluate(()=>live=[{date:'2026-12-27',event:'WM',round:'3. Runde',a:'Adam Gawlas',b:'Jermaine Wattimena',sa:0,sb:1,legs:'1:2'}]);await go('#reload');assert.match(await T('#hero'),/Jetzt live[^]*0:1/);assert.match(await T('#live'),/0:1/);
-await p.click('nav a[href="#spiele"]');await go('#reload');const s=await p.evaluate(()=>sets['feed/matches'].items.map(x=>x.a));assert(!s.includes('Raymond Smith'));assert(s.includes('Neu A'));
+await geh(p,'spiele');await go('#reload');const s=await p.evaluate(()=>sets['feed/matches'].items.map(x=>x.a));assert(!s.includes('Raymond Smith'));assert(s.includes('Neu A'));
 assert.deepEqual(err,[]);await b.close();console.log('Live: alles in Ordnung')})().catch(e=>{console.error(e.message);process.exit(1)});
