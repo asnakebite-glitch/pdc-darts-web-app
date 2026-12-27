@@ -14,6 +14,7 @@ Sie zeigt Spiele der letzten 2 und nächsten 7 Tage, Live-Stände, TV-Zeiten, Te
 | `icon.js` | Erzeugt `icon.svg`, `icon*.png` und `thumb.png` (`node icon.js`, braucht Playwright) |
 | `test/test.js` | Browsertest mit simulierter Datenbank und Websuche (`node test/test.js`, braucht Playwright) |
 | `test/rangliste.js` | Prüft, welche Ranglisten beim Aktualisieren übernommen werden |
+| `test/live.js` | Prüft den Live-Reiter und den Schutz vor verwechselten Partien |
 | `werkzeuge/` | Einmal-Skripte, mit denen der Datenstand entstand |
 
 ## Betrieb
