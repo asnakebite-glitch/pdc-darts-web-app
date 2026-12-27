@@ -2,7 +2,7 @@
 
 **Darts-Zentrale**: inoffizielle Fan-App auf Deutsch zu PDC und PDC Europe, ohne Verbindung zu den Verbänden.
 
-Sie zeigt Spiele der letzten 2 und nächsten 7 Tage, Live-Stände, TV-Zeiten, Termine mit Ort, Ticketpreisen und Bestelllink, Ranglisten, Spielerstatistiken, News sowie Favoriten.
+Sie zeigt Spiele der letzten 2 und nächsten 7 Tage, Live-Stände, TV-Zeiten, Termine mit Ort, Ticketpreisen und Bestelllink, Preisgelder je Runde, Ranglisten, Spielerstatistiken, News sowie Favoriten.
 
 ## Aufbau
 
@@ -15,6 +15,7 @@ Sie zeigt Spiele der letzten 2 und nächsten 7 Tage, Live-Stände, TV-Zeiten, Te
 | `test/test.js` | Browsertest mit simulierter Datenbank und Websuche (`node test/test.js`, braucht Playwright) |
 | `test/rangliste.js` | Prüft, welche Ranglisten beim Aktualisieren übernommen werden |
 | `test/live.js` | Prüft den Live-Reiter und den Schutz vor verwechselten Partien |
+| `test/preisgeld.js` | Prüft die Preisgeldseite |
 | `werkzeuge/` | Einmal-Skripte, mit denen der Datenstand entstand |
 
 ## Betrieb

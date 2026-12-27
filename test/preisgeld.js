@@ -1,0 +1,13 @@
+// Prüft die Preisgeldseite: node test/preisgeld.js
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert'),D=path.resolve(__dirname,'..')+'/',J=n=>JSON.parse(fs.readFileSync(D+'daten/feed/'+n+'.json'));
+const feed=['prizes','matches','calendar','rankingWorld'].map(n=>[n,J(n)]);fs.mkdirSync(D+'test/bilder',{recursive:true});
+(async()=>{const b=await chromium.launch(),err=[];const open=async(w,time,scheme)=>{const p=await b.newPage({viewport:{width:w,height:1000},colorScheme:scheme});p.on('pageerror',e=>err.push(e.message));await p.clock.install({time:new Date(time)});
+await p.addInitScript(feed=>{window.sets={};window.claude={use:async n=>n==='db'?{doc:q=>({set:async v=>{sets[q]=v},get:async()=>({exists:false}),onSnapshot(){}}),collection:k=>({onSnapshot:f=>f({docs:k==='feed'?feed.map(([id,v])=>({id,data:()=>v})):[]})})}:n==='sample'?{limits:async()=>({webSearch:true}),json:async()=>window.ans}:null}},feed);
+await p.goto('file://'+D+'index.html#preisgeld');await p.clock.runFor(500);return p};
+for(const[w,s]of[[390,'dark'],[1200,'light']]){const p=await open(w,'2026-12-27T19:00:00+01:00',s);const x=await p.locator('#prizes').innerText();assert.match(x,/1\.000\.000 £/);assert.match(x,/3\. Runde aktuelle Runde/);assert.equal(await p.locator('#prizes tbody tr').count(),8);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.locator('#v-preisgeld').screenshot({path:D+`test/bilder/preis-${w}.png`});
+ if(w===390){const go=async a=>{await p.evaluate(a=>{window.ans=a},a);await p.click('[data-r=prizes]');await p.clock.runFor(500);return p.locator('#prizes').innerText()},R=[['Sieg',1,100],['Finale',1,50],['Halbfinale',2,25]].map(([label,players,amount])=>({label,players,amount})),e={name:'Neu <b>Cup',tour:'PDC',from:'2026-12-26',to:'2026-12-28',cur:'€',total:200,rounds:R},src=['https://www.pdc.tv/'];
+  assert.equal(await go({items:[{...e,total:900}],sources:src}),x);assert.equal(await go({items:[{...e,rounds:[...R].reverse()}],sources:src}),x);assert.equal(await go({items:[e],sources:[]}),x);
+  const y=await go({items:[e],sources:src});assert.match(y,/Neu <b>Cup/);assert.match(y,/1\.000\.000 £/);assert.equal(await p.evaluate(()=>sets['feed/prizes'].items.length),2)}
+ await p.close()}
+const q=await open(390,'2027-01-10T12:00:00+01:00');assert.match(await q.locator('#prizes').innerText(),/Gerade läuft kein Event/);const z=await open(390,'2027-01-29T12:00:00+01:00');assert.match(await z.locator('#prizes').innerText(),/World Masters 2027[^]*noch nicht abgerufen/);
+assert.deepEqual(err,[]);await b.close();console.log('Preisgeld: alles in Ordnung')})().catch(e=>{console.error(e.message);process.exit(1)});
