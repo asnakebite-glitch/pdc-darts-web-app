@@ -14,8 +14,8 @@ await p.click('nav a[href="#spiele"]');await p.click('#only');console.log('nur f
 await p.click('nav a[href="#spieler"]');await p.fill('#q','schind');await p.click('#plist .name');await p.screenshot({path:OUT+`s-${w}-dlg.png`});
 await p.click('#pgo');await p.waitForTimeout(150);console.log('avg',await p.textContent('.stats'));await p.click('#pclose');
 await p.click('nav a[href="#live"]');await p.click('#auto');await p.waitForTimeout(150);console.log('live',await p.textContent('#live'),await p.textContent('#auto'),await p.locator('#live img').count());await p.click('#auto');
-await p.click('nav a[href="#spiele"]');await p.click('[data-r=matches]');await p.waitForTimeout(150);console.log(await p.evaluate(()=>{const s=sets.find(x=>x[0]==='feed/matches')[1].items;return [s.length,JSON.stringify(s.find(m=>m.a==='Luke Littler'))]}));
-await p.click('nav a[href="#news"]');await p.click('[data-r=news]');await p.waitForTimeout(100);console.log(await p.textContent('#msg'),await p.locator('#news article').count());
+await p.click('nav a[href="#spiele"]');await p.click('#reload');await p.waitForTimeout(150);console.log(await p.evaluate(()=>{const s=sets.find(x=>x[0]==='feed/matches')[1].items;return [s.length,JSON.stringify(s.find(m=>m.a==='Luke Littler'))]}));
+await p.click('nav a[href="#news"]');await p.click('#reload');await p.waitForTimeout(100);console.log(await p.textContent('#msg'),await p.locator('#news article').count());
 await p.reload();await p.waitForTimeout(400);await p.click('nav a[href="#favoriten"]');console.log('nach Neuladen:',await p.locator('#favpl .pl').count(),'Spieler',await p.locator('#favev .card').count(),'Event',await p.textContent('#favinfo'),await p.textContent('#ntf'),'Schreibzugriffe beim Laden',await p.evaluate(()=>sets.length));
 await p.click('#ntf');await p.waitForTimeout(50);console.log('Kopie an:',JSON.stringify(await p.evaluate(()=>sets.pop())));
 
