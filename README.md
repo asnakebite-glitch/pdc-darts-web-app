@@ -19,6 +19,7 @@ Sie zeigt Spiele der letzten 2 und nächsten 7 Tage, Live-Stände, TV-Zeiten, Te
 | `test/reload.js` | Prüft Aktualisieren-Knopf und Herunterziehen |
 | `test/menue.js` | Prüft Leiste unten, „Mehr“ und obere Leiste |
 | `test/baum.js` | Prüft den Turnierbaum: Aufstieg der Sieger, mögliche Gegner, Aktualisieren |
+| `test/zeiten.js` | Prüft, dass ein Session-Beginn keine Einzelzeiten überschreibt |
 | `werkzeuge/` | Einmal-Skripte, mit denen der Datenstand entstand |
 
 ## Betrieb
