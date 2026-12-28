@@ -1,0 +1,380 @@
+{
+ "asOf": "2026-12-28T10:40:00Z",
+ "sources": [
+  "https://www.skysports.com/darts/news/13622245/world-darts-championship-2027-schedule-fixtures-results-and-order-of-play-from-alexandra-palace-as-luke-littler-defends-title",
+  "https://www.dazn.com/de-DE/news/darts/darts-wm-2027-turnierbaum-pdc/1bclg4l1f8uyj1245amulswfwt",
+  "https://dartsaktuell.com/darts-wm-ergebnisse/"
+ ],
+ "items": [
+  {
+   "name": "World Darts Championship 2026/27",
+   "tour": "PDC",
+   "from": "2026-12-11",
+   "to": "2027-01-03",
+   "unit": "Sätze",
+   "note": "Der Baum beginnt mit der 2. Runde. Für die 1. Runde lagen nicht alle Ergebnisse vor.",
+   "rounds": [
+    {
+     "label": "2. Runde",
+     "from": "2026-12-20",
+     "to": "2026-12-23",
+     "bo": 5
+    },
+    {
+     "label": "3. Runde",
+     "from": "2026-12-27",
+     "to": "2026-12-29",
+     "bo": 7
+    },
+    {
+     "label": "Achtelfinale",
+     "from": "2026-12-29",
+     "to": "2026-12-30",
+     "bo": 7
+    },
+    {
+     "label": "Viertelfinale",
+     "from": "2027-01-01",
+     "to": "2027-01-01",
+     "bo": 9
+    },
+    {
+     "label": "Halbfinale",
+     "from": "2027-01-02",
+     "to": "2027-01-02",
+     "bo": 11
+    },
+    {
+     "label": "Finale",
+     "from": "2027-01-03",
+     "to": "2027-01-03",
+     "bo": 13
+    }
+   ],
+   "draw": [
+    [
+     "Luke Littler",
+     "Adam Sevada"
+    ],
+    [
+     "Joe Cullen",
+     "Scott Williams"
+    ],
+    [
+     "Cor Dekker",
+     "Ian White"
+    ],
+    [
+     "Kevin Doets",
+     "Connor Scutt"
+    ],
+    [
+     "Beau Greaves",
+     "Gabriel Clemens"
+    ],
+    [
+     "Jack Drayton",
+     "Jeffrey de Graaf"
+    ],
+    [
+     "Nathan Aspinall",
+     "Callan Rydz"
+    ],
+    [
+     "Rob Cross",
+     "Ricardo Pietreczko"
+    ],
+    [
+     "Luke Humphries",
+     "Bradley Brooks"
+    ],
+    [
+     "Ritchie Edhouse",
+     "William O'Connor"
+    ],
+    [
+     "Adam Gawlas",
+     "Charlie Manby"
+    ],
+    [
+     "Jermaine Wattimena",
+     "Ricky Evans"
+    ],
+    [
+     "Joe Hunt",
+     "Archie Self"
+    ],
+    [
+     "Andrew Gilding",
+     "Haruki Muramatsu"
+    ],
+    [
+     "Martin Schindler",
+     "Karel Sedlacek"
+    ],
+    [
+     "Krzysztof Ratajski",
+     "Christian Perez"
+    ],
+    [
+     "Gian van Veen",
+     "Henry Coates"
+    ],
+    [
+     "Daryl Gurney",
+     "Mensur Suljovic"
+    ],
+    [
+     "Danny Noppert",
+     "Justin Hood"
+    ],
+    [
+     "Gary Anderson",
+     "Michael Smith"
+    ],
+    [
+     "Ross Smith",
+     "Rob Owen"
+    ],
+    [
+     "Niels Zonneveld",
+     "Paolo Nebrida"
+    ],
+    [
+     "Stephen Bunting",
+     "Lukas Wenig"
+    ],
+    [
+     "Dirk van Duijvenbode",
+     "Raymond van Barneveld"
+    ],
+    [
+     "Raymond Smith",
+     "Alan Soutar"
+    ],
+    [
+     "Niko Springer",
+     "Ryuta Arihara"
+    ],
+    [
+     "Ryan Searle",
+     "Cam Crabtree"
+    ],
+    [
+     "Luke Woodhouse",
+     "Man Lok Leung"
+    ],
+    [
+     "Michael van Gerwen",
+     "Keane Barry"
+    ],
+    [
+     "Ryan Joyce",
+     "Nitin Kumar"
+    ],
+    [
+     "Wessel Nijman",
+     "Max Hopp"
+    ],
+    [
+     "Damon Heta",
+     "Dave Chisnall"
+    ]
+   ],
+   "results": [
+    {
+     "a": "Luke Littler",
+     "b": "Adam Sevada",
+     "sa": 3,
+     "sb": 0
+    },
+    {
+     "a": "Joe Cullen",
+     "b": "Scott Williams",
+     "sa": 0,
+     "sb": 3
+    },
+    {
+     "a": "Cor Dekker",
+     "b": "Ian White",
+     "sa": 3,
+     "sb": 1
+    },
+    {
+     "a": "Kevin Doets",
+     "b": "Connor Scutt",
+     "sa": 3,
+     "sb": 1
+    },
+    {
+     "a": "Beau Greaves",
+     "b": "Gabriel Clemens",
+     "sa": 3,
+     "sb": 2
+    },
+    {
+     "a": "Jack Drayton",
+     "b": "Jeffrey de Graaf",
+     "sa": 3,
+     "sb": 2
+    },
+    {
+     "a": "Nathan Aspinall",
+     "b": "Callan Rydz",
+     "sa": 1,
+     "sb": 3
+    },
+    {
+     "a": "Rob Cross",
+     "b": "Ricardo Pietreczko",
+     "sa": 3,
+     "sb": 0
+    },
+    {
+     "a": "Luke Humphries",
+     "b": "Bradley Brooks",
+     "sa": 3,
+     "sb": 0
+    },
+    {
+     "a": "Ritchie Edhouse",
+     "b": "William O'Connor",
+     "sa": 3,
+     "sb": 2
+    },
+    {
+     "a": "Adam Gawlas",
+     "b": "Charlie Manby",
+     "sa": 3,
+     "sb": 1
+    },
+    {
+     "a": "Jermaine Wattimena",
+     "b": "Ricky Evans",
+     "sa": 3,
+     "sb": 0
+    },
+    {
+     "a": "Joe Hunt",
+     "b": "Archie Self",
+     "sa": 2,
+     "sb": 3
+    },
+    {
+     "a": "Andrew Gilding",
+     "b": "Haruki Muramatsu",
+     "sa": 3,
+     "sb": 1
+    },
+    {
+     "a": "Martin Schindler",
+     "b": "Karel Sedlacek",
+     "sa": 3,
+     "sb": 0
+    },
+    {
+     "a": "Krzysztof Ratajski",
+     "b": "Christian Perez",
+     "sa": 3,
+     "sb": 1
+    },
+    {
+     "a": "Gian van Veen",
+     "b": "Henry Coates",
+     "sa": 3,
+     "sb": 0
+    },
+    {
+     "a": "Daryl Gurney",
+     "b": "Mensur Suljovic",
+     "sa": 3,
+     "sb": 2
+    },
+    {
+     "a": "Danny Noppert",
+     "b": "Justin Hood",
+     "sa": 1,
+     "sb": 3
+    },
+    {
+     "a": "Gary Anderson",
+     "b": "Michael Smith",
+     "sa": 3,
+     "sb": 0
+    },
+    {
+     "a": "Ross Smith",
+     "b": "Rob Owen",
+     "sa": 3,
+     "sb": 1
+    },
+    {
+     "a": "Niels Zonneveld",
+     "b": "Paolo Nebrida",
+     "sa": 3,
+     "sb": 2
+    },
+    {
+     "a": "Stephen Bunting",
+     "b": "Lukas Wenig",
+     "sa": 3,
+     "sb": 0
+    },
+    {
+     "a": "Dirk van Duijvenbode",
+     "b": "Raymond van Barneveld",
+     "sa": 1,
+     "sb": 3
+    },
+    {
+     "a": "Raymond Smith",
+     "b": "Alan Soutar",
+     "sa": 2,
+     "sb": 3
+    },
+    {
+     "a": "Niko Springer",
+     "b": "Ryuta Arihara",
+     "sa": 3,
+     "sb": 1
+    },
+    {
+     "a": "Ryan Searle",
+     "b": "Cam Crabtree",
+     "sa": 1,
+     "sb": 3
+    },
+    {
+     "a": "Luke Woodhouse",
+     "b": "Man Lok Leung",
+     "sa": 2,
+     "sb": 3
+    },
+    {
+     "a": "Michael van Gerwen",
+     "b": "Keane Barry",
+     "sa": 3,
+     "sb": 1
+    },
+    {
+     "a": "Ryan Joyce",
+     "b": "Nitin Kumar",
+     "sa": 3,
+     "sb": 0
+    },
+    {
+     "a": "Wessel Nijman",
+     "b": "Max Hopp",
+     "sa": 0,
+     "sb": 3
+    },
+    {
+     "a": "Damon Heta",
+     "b": "Dave Chisnall",
+     "sa": 1,
+     "sb": 3
+    }
+   ]
+  }
+ ]
+}
